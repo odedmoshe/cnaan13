@@ -36,11 +36,12 @@ button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 #go i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:#6f7f45;transition:transform .2s}
 #go span{position:relative}
 #start .ft{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;max-width:760px}#start .ft li{padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.15);font-weight:600}
+#start.kg h1{color:#ffcb57}#start.kg .ad::after{content:" דירת גן 3 חדרים, כנען 13 אור יהודה";display:block;font-size:17px;color:var(--dim);margin-top:4px}#start.kg .pr{font-size:22px}
 #start small{display:block;margin-top:16px;font-size:14px;color:var(--dim);max-width:70ch}
 </style>
 <div id="start"><div class="in">
-<h1>דירת גן 3 חדרים</h1>
-<p class="ad">רחוב כנען 13, אור יהודה</p>
+<h1 id="sH">דירת גן 3 חדרים</h1>
+<p class="ad" id="sA">רחוב כנען 13, אור יהודה</p>
 <p class="pr">2,250,000 ₪</p>
 <ul class="ft"><li>תקרה בגובה 3.60 מ׳</li><li>גינה פרטית כ־48 מ״ר</li><li>כ־80 מ״ר בנוי</li><li>ממ״ד</li><li>חניה תת־קרקעית</li><li>מיזוג מיני־מרכזי</li><li>ישירות מהבעלים</li></ul>
 <div class="bt"><button id="go" disabled><i id="bar"></i><span id="gotx">טוען את הדירה</span></button><button id="sCall">עודד 052-4788477</button></div>
@@ -90,7 +91,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 <div id="hint" class="pn" hidden></div>
 <div id="rooms" hidden></div>
 <div id="more" hidden>
-<button id="bMeas" aria-pressed="false">מדידת מרחק</button><button id="bPad" aria-pressed="true">חצי תנועה</button><button id="bMap" aria-pressed="true">תוכנית הדירה</button><button id="bFull">מסך מלא</button><button id="bHelp">עזרה</button><button id="bInfo">פרטי הדירה</button><button id="bShare">שיתוף הסיור</button>
+<button id="bMeas" aria-pressed="false">מדידת מרחק</button><button id="bPad" aria-pressed="true">חצי תנועה</button><button id="bMap" aria-pressed="true">תוכנית הדירה</button><button id="bFull">מסך מלא</button><button id="bHelp">עזרה</button><button id="bInfo">פרטי הדירה</button><button id="bShare">שיתוף הסיור</button><button id="bKey">מצאו את המפתח</button>
 </div>
 <div id="pad" hidden>
 <button data-k="tl" aria-label="סיבוב שמאלה"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h9a6 6 0 0 1 6 6v5"/></svg></button>
