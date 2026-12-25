@@ -1,23 +1,25 @@
 import * as THREE from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {L,lang,onLang,num,secs} from './lang.js';
 const $=i=>document.getElementById(i), T=THREE, rad=Math.PI/180;
 const coarse=matchMedia('(pointer:coarse)').matches, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // plan coordinates: x to the right of the drawing, y to its top, metres. three.js: (x, height, -y)
 const ROOMS=[
- {id:'hall',n:'כניסה',d:'',r:[[5.71,-.3,6.82,1.1]],go:[6.28,.45,90]},
- {id:'living',n:'סלון',d:'5.75 × 4.96 מ׳, תקרה 3.60 מ׳, יציאה לגינה',r:[[4.7,1.1,8.83,6.2]],go:[7.55,2.75,133]},
- {id:'dining',n:'פינת אוכל',d:'חלק מהחלל המרכזי',r:[[3.03,2.2,4.7,4.47]],go:[4.85,2.72,140]},
- {id:'kitchen',n:'מטבח',d:'3.20 × 2.15 מ׳',r:[[2.42,0,5.61,2.2]],go:[4.25,1.95,-115]},
- {id:'corridor',n:'מסדרון',d:'',r:[[.9,1.7,3.03,2.7],[1.87,2.66,3.03,4.5]],go:[2.45,2.25,150]},
- {id:'bedroom',n:'חדר שינה',d:'3.65 × 2.73 מ׳, תקרה 3.60 מ׳',r:[[-2.9,1.7,.9,5.4]],go:[-.38,2.62,128]},
- {id:'mamad',n:'ממ״ד',d:'3.45 × 2.60 מ׳',r:[[1.84,4.5,4.44,8.1]],go:[2.3,5.0,62]},
- {id:'bath',n:'חדר רחצה',d:'1.80 × 1.66 מ׳',r:[[0,2.7,1.87,4.5]],go:[1.45,3.85,190]},
- {id:'wc',n:'שירותי אורחים',d:'1.65 × 0.90 מ׳',r:[[1.376,0,2.35,1.7]],go:[1.85,1.3,-90]},
- {id:'service',n:'חדר שירות',d:'עם יציאה נוספת לגינה',r:[[.1,4.5,1.65,6.15]],go:[1.3,4.85,125]},
- {id:'terrace',n:'מרפסת גן מקורה',d:'יציאה מהסלון',r:[[4.79,6.2,8.12,8.46]],go:[5.15,6.75,42]},
- {id:'garden',n:'גינה פרטית',d:'כ־48 מ״ר, חזית של 12.19 מ׳',r:[[-3.4,8.4,8.9,10.3]],go:[7.7,9.3,178]},
- {id:'svc',n:'חצר שירות',d:'בין חדר השירות לגינה',r:[[-.1,6.1,1.55,8.45]],go:[.95,8.1,-95]},
- {id:'yard',n:'חצר אחורית',d:'חלק מהגינה הפרטית',r:[[-3.4,5.6,-.1,8.45]],go:[-2.7,9.1,-52]}];
+ {id:'hall',r:[[5.71,-.3,6.82,1.1]],go:[6.28,.45,90]},
+ {id:'living',r:[[4.7,1.1,8.83,6.2]],go:[7.55,2.75,133]},
+ {id:'dining',r:[[3.03,2.2,4.7,4.47]],go:[4.85,2.72,140]},
+ {id:'kitchen',r:[[2.42,0,5.61,2.2]],go:[4.25,1.95,-115]},
+ {id:'corridor',r:[[.9,1.7,3.03,2.7],[1.87,2.66,3.03,4.5]],go:[2.45,2.25,150]},
+ {id:'bedroom',r:[[-2.9,1.7,.9,5.4]],go:[-.38,2.62,128]},
+ {id:'mamad',r:[[1.84,4.5,4.44,8.1]],go:[2.3,5.0,62]},
+ {id:'bath',r:[[0,2.7,1.87,4.5]],go:[1.45,3.85,190]},
+ {id:'wc',r:[[1.376,0,2.35,1.7]],go:[1.85,1.3,-90]},
+ {id:'service',r:[[.1,4.5,1.65,6.15]],go:[1.3,4.85,125]},
+ {id:'terrace',r:[[4.79,6.2,8.12,8.46]],go:[5.15,6.75,42]},
+ {id:'garden',r:[[-3.4,8.4,8.9,10.3]],go:[7.7,9.3,178]},
+ {id:'svc',r:[[-.1,6.1,1.55,8.45]],go:[.95,8.1,-95]},
+ {id:'yard',r:[[-3.4,5.6,-.1,8.45]],go:[-2.7,9.1,-52]}];
+for(const r of ROOMS)Object.defineProperties(r,{n:{get:()=>L('n_'+r.id)},d:{get:()=>L('d_'+r.id)}});
 const PROBE={living:[6.9,3.7,1.5,4.7,1.1,8.83,6.06,3.6],kitchen:[4.4,2.5,1.5,2.42,0,5.61,4.47,3.6],corridor:[2.2,2.3,1.5,.92,1.73,3.05,4.47,2.55],bedroom:[-1.3,3.7,1.6,-2.83,1.73,-.1,5.37,3.6],
  mamad:[2.9,6.3,1.5,1.84,4.66,4.44,8.07,3.6],bath:[1.15,3.75,1.5,0,2.75,1.8,4.41,2.5],wc:[1.85,1.05,1.5,1.376,0,2.32,1.64,3.6],service:[1.05,5.35,1.5,.125,4.61,1.64,6.04,3.6],ext:[3,9.35,1.6]};
 const EXPO={living:1.3,dining:1.38,kitchen:1.42,corridor:1.45,bedroom:1.36,mamad:1.4,bath:1.42,wc:1.45,service:1.42,hall:1.28,terrace:1.0,garden:.85,svc:1.0,yard:.9};
@@ -277,7 +279,7 @@ canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',
 function toggle(d){const s=d.to>.5?0:1;setDoor(d,s);d.hold=!s;d.auto=!!s}
 function tap(x,y){ closeRooms(); if(tour)endTour(); const h=hit(x,y); if(!h)return; if(mode==='top'){const n=nearest(h.point.x,-h.point.z,1.6);if(n){const r=roomAt(n[0],n[1])||ROOMS[1];leaveTop(...r.go)}return} if(meas.on){measureAt(h.point);return} const d=h.object.userData.door; if(d&&h.distance<4.5){toggle(d);return}
   let px=h.point.x,py=-h.point.z; const n=nearest(px,py,h.point.y<.15?.9:1.6); if(n)goTo(n[0],n[1]) }
-let hm=null;function hover(){ if(lastMove&&hm===lastMove&&!path&&Math.hypot(me.vx,me.vy)<.05)return;hm=lastMove; if(lastMove&&(path||Math.hypot(me.vx,me.vy)>.05)){ringM.visible=false;return} if(!lastMove||ptr||coarse||mode==='top'||meas.on){canvas.classList.remove('door');ringM.visible=false;return} const h=hit(...lastMove),d=h&&h.object.userData.door&&h.distance<4.5; canvas.classList.toggle('door',!!d); if(d){const o=h.object.userData.door;hintText(`${o.to>.5?'סגירת':'פתיחת'} ${o.label}`,.4);ringM.visible=false;return}
+let hm=null;function hover(){ if(lastMove&&hm===lastMove&&!path&&Math.hypot(me.vx,me.vy)<.05)return;hm=lastMove; if(lastMove&&(path||Math.hypot(me.vx,me.vy)>.05)){ringM.visible=false;return} if(!lastMove||ptr||coarse||mode==='top'||meas.on){canvas.classList.remove('door');ringM.visible=false;return} const h=hit(...lastMove),d=h&&h.object.userData.door&&h.distance<4.5; canvas.classList.toggle('door',!!d); if(d){const o=h.object.userData.door;hintText(`${L(o.to>.5?'close':'open')} ${L('o_'+o.name)}`,.4);ringM.visible=false;return}
   if(h&&h.point.y<.1&&free(h.point.x,-h.point.z)){ringM.visible=true;ringM.position.set(h.point.x,h.point.y+.012,h.point.z)}else ringM.visible=false}
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(mode==='top')top.dist=Math.max(5,Math.min(40,top.dist*(1+e.deltaY*.001)));else zoomTo(angT+e.deltaY*.045)},{passive:false});
 function zoomTo(a){const l=LIM();angT=angUser=Math.max(l[0],Math.min(l[1],a))}
@@ -296,7 +298,7 @@ function hintText(t,s){hintMsg=t;hintT=s}
  for(const n of['pointerup','pointercancel','lostpointercapture'])P.addEventListener(n,e=>{live.delete(e.pointerId);set()});P.addEventListener('contextmenu',e=>e.preventDefault());
  P.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const b=e.target.closest('button');if(b){pad[b.dataset.k]=1;b.classList.add('on')}}});P.addEventListener('keyup',e=>{const b=e.target.closest('button');if(b){pad[b.dataset.k]=0;b.classList.remove('on')}})}
 const store={get(k){try{return localStorage.getItem('kn13-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('kn13-'+k,v)}catch{}}};
-let padOn=store.get('pad')!=='0';function showPad(){$('pad').hidden=!padOn||!started||mode==='top';$('bPad').setAttribute('aria-pressed',padOn);$('bPad').textContent=padOn?'הסתרת החצים':'הצגת החצים'}
+let padOn=store.get('pad')!=='0';function showPad(){$('pad').hidden=!padOn||!started||mode==='top';$('bPad').setAttribute('aria-pressed',padOn);$('bPad').textContent=L(padOn?'padHide':'padShow')}
 $('bPad').onclick=()=>{padOn=!padOn;store.set('pad',padOn?'1':'0');showPad();closeRooms()};
 
 // ---------------------------------------------------------------- tape measure
@@ -305,15 +307,15 @@ const mTag=document.createElement('div');mTag.className='tag big';mTag.hidden=tr
 function setMeas(v){meas.on=v;meas.a=meas.b=null;mA.visible=mB.visible=mL.visible=false;mTag.hidden=true;$('bMeas').setAttribute('aria-pressed',v);canvas.classList.toggle('meas',v)}
 $('bMeas').onclick=()=>{closeRooms();if(mode==='top')leaveTop();endTour();setMeas(!meas.on)};
 function measureAt(p){if(!meas.a||meas.b){meas.a=p.clone();meas.b=null;mA.position.copy(p);mA.visible=true;mB.visible=mL.visible=false;mTag.hidden=true}
-  else{meas.b=p.clone();if(Math.abs(meas.a.y-meas.b.y)<.05)meas.b.y=meas.a.y;mB.position.copy(meas.b);mB.visible=mL.visible=true;const v=meas.b.clone().sub(meas.a),L=v.length();mL.position.copy(meas.a).addScaledVector(v,.5);mL.scale.set(1,Math.max(L,.001),1);mL.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());mTag.textContent=L.toFixed(2)+' מ׳'}}
+  else{meas.b=p.clone();if(Math.abs(meas.a.y-meas.b.y)<.05)meas.b.y=meas.a.y;mB.position.copy(meas.b);mB.visible=mL.visible=true;const v=meas.b.clone().sub(meas.a),len=v.length();mL.position.copy(meas.a).addScaledVector(v,.5);mL.scale.set(1,Math.max(len,.001),1);mL.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());mTag.textContent=num(len)+' '+L('m')}}
 function putTag(el,x,y,z){const s=toScreen(x,y,z);if(!s||s[0]<0||s[1]<0||s[0]>innerWidth||s[1]>innerHeight){el.hidden=true;return}el.hidden=false;el.style.transform=`translate(-50%,-50%) translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`}
 
 // ---------------------------------------------------------------- the whole apartment from above
-const top={az:-.5,el:1.02,dist:18,a:0,e:0,d:0},cut_=new T.Plane(new T.Vector3(0,-1,0),1e4),TAGS=[['סלון',7.1,3.9,'5.75 × 4.96'],['מטבח',4,1.0,'3.20 × 2.15'],['חדר שינה',-1.5,3.6,'3.65 × 2.73'],['ממ״ד',3.1,6.4,'3.45 × 2.60'],['רחצה',.95,3.5,''],['מרפסת',6.4,7.4,''],['גינה פרטית',2.4,9.4,''],['חצר',-1.8,7.2,'']].map(([n,x,y,d])=>{const e=document.createElement('div');e.className='tag';e.innerHTML=n+(d?`<small>${d}</small>`:'');e.hidden=true;$('tags').append(e);return{e,x,y}});
+const top={az:-.5,el:1.02,dist:18,a:0,e:0,d:0},cut_=new T.Plane(new T.Vector3(0,-1,0),1e4),TAGS=[['n_living',7.1,3.9,5.75,4.96],['n_kitchen',4,1.0,3.2,2.15],['n_bedroom',-1.5,3.6,3.65,2.73],['n_mamad',3.1,6.4,3.45,2.6],['n_bath',.95,3.5],['p_terrace',6.4,7.4],['g_garden',2.4,9.4],['p_yard',-1.8,7.2]].map(([k,x,y,w,h])=>{const e=document.createElement('div');e.className='tag';e.hidden=true;$('tags').append(e);const name=()=>{e.innerHTML=L(k)+(w?`<small>${num(w)} × ${num(h)}</small>`:'')};name();return{e,x,y,name}});
 ren.clippingPlanes=[cut_];   // always one plane: switching three.js between none and one leaves stale state behind
 function enterTop(){endTour();stop();setMeas(false);const f=$('fade');f.style.opacity=1;setTimeout(()=>{mode='top';const a=innerWidth/innerHeight;const po=a<1,k=2*Math.tan(19*rad);top.dist=po?Math.max(12.2/(k*a),14/k)*.98:Math.max(12.4/k,14.4/(k*a))*1.02;top.az=po?-1.42:-.42;top.el=po?1.15:1.05;top.a=top.az-.9;top.e=1.35;top.d=top.dist*1.5;ui();optics();f.style.opacity=0},calm?0:230)}
 function leaveTop(x,y,a){const f=$('fade');f.style.opacity=1;setTimeout(()=>{mode='walk';hintT=0;if(x!==undefined)place([x,y,a]);expo=null;ui();optics();f.style.opacity=0},calm?0:230)}
-function ui(){const T_=mode==='top';cut_.constant=T_?2.45:1e4;capM.visible=T_;for(const m of[...hedge,...outer])m.visible=!T_;scene.background=T_?topBg:nk>.5?sky.pano_night:sky.pano;$('bTop').setAttribute('aria-pressed',T_);$('where').hidden=T_;$('map').hidden=T_||!mapOn;showPad();if(!T_)for(const q of TAGS)q.e.hidden=true;ringM.visible=false;if(T_)hintText('הקישו על חדר כדי להיכנס אליו, גררו כדי לסובב',5)}
+function ui(){const T_=mode==='top';cut_.constant=T_?2.45:1e4;capM.visible=T_;for(const m of[...hedge,...outer])m.visible=!T_;scene.background=T_?topBg:nk>.5?sky.pano_night:sky.pano;$('bTop').setAttribute('aria-pressed',T_);$('where').hidden=T_;$('map').hidden=T_||!mapOn;showPad();if(!T_)for(const q of TAGS)q.e.hidden=true;ringM.visible=false;if(T_)hintText(L('topHint'),5)}
 const topBg=new T.Color('#4a4851');let mapOn=true;
 $('bTop').onclick=()=>{closeRooms();mode==='top'?leaveTop():enterTop()};
 function drawTop(dt){const k=Math.min(1,dt*3.2);top.a+=(top.az-top.a)*k;top.e+=(top.el-top.e)*k;top.d+=(top.dist-top.d)*k;const cx=2.85,cz=-5.05;cam.position.set(cx+top.d*Math.cos(top.e)*Math.sin(top.a),top.d*Math.sin(top.e),cz+top.d*Math.cos(top.e)*Math.cos(top.a));cam.lookAt(cx,.4,cz);ren.toneMappingExposure=nk>.5?.95:1.12;for(const m of mirrors)m.visible=false;present();for(const q of TAGS)putTag(q.e,q.x,1.5,-q.y)}
@@ -327,8 +329,8 @@ function drawPlan(){const w=innerWidth<700?150:innerWidth<1100?210:260;PS=w/(MX[
   // furniture silhouettes from the floor grid
   g.fillStyle='rgba(120,116,124,.35)';for(let j=0;j<grid.ny;j+=2)for(let i=0;i<grid.nx;i+=2){const x=grid.x+i*grid.c,y=grid.y+j*grid.c;if(!grid.f[j*grid.nx+i]&&x>-2.9&&x<8.85&&y>-.1&&y<8.1)g.fillRect(x,y,.1,.1)}
   for(const w of D.walls)R('#2b2a30',w);
-  g.setTransform(1,0,0,1,0,0);g.fillStyle='#1c1b1f';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';const fs=Math.max(9.5,PW*.044)*q;g.font=`700 ${fs}px Assistant,Arial`;
-  for(const[t,x,y,k]of[['סלון',7.3,2.6],['מטבח',4,1.1],['שינה',-1.5,3.7],['ממ״ד',3,6.3],['רחצה',.95,3.55],['גינה',3.4,9.3,1],['מרפסת',6.5,7.4]]){g.fillStyle=k?'#fff':'#1c1b1f';g.fillText(t,(x-MX[0])*PS*q,(MX[3]-y)*PS*q)}}
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#1c1b1f';g.textAlign='center';g.textBaseline='middle';g.direction=lang()==='he'?'rtl':'ltr';const fs=Math.max(9.5,PW*.044)*q,font=s=>`700 ${s}px Assistant,"Source Sans 3",Arial`;
+  for(const[i,x,y,w,k]of[['p_living',7.3,2.6,2.9],['n_kitchen',4,1.1,2.8],['p_bedroom',-1.5,3.7,2.5],['p_mamad',3,6.3,2.3],['p_bath',.95,3.55,1.75],['p_garden',3.4,9.3,9,1],['p_terrace',6.5,7.4,3.1]]){const s=L(i);g.font=font(fs);const m=g.measureText(s).width,z=w*PS*q;if(m>z)g.font=font(fs*z/m);g.fillStyle=k?'#fff':'#1c1b1f';g.fillText(s,(x-MX[0])*PS*q,(MX[3]-y)*PS*q)}}
 function drawMap(){const c=$('mc'),g=c.getContext('2d'),q=c.width/PW;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.drawImage(plan,0,0);
   g.lineWidth=1.6*q;g.strokeStyle='#c07a1e';for(const d of Object.values(doors)){if(d.kind==='slide')continue;const a=(d.base+d.open*d.t)*rad,x=(d.x-MX[0])*PS*q,y=(MX[3]-d.y)*PS*q;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*d.w*PS*q,y-Math.sin(a)*d.w*PS*q);g.stroke()}
   g.translate((me.x-MX[0])*PS*q,(MX[3]-me.y)*PS*q);g.rotate(-me.yaw);g.fillStyle='rgba(224,60,48,.30)';g.beginPath();g.moveTo(0,0);g.arc(0,0,26*q,-Math.PI/2-.6,-Math.PI/2+.6);g.fill();g.fillStyle='#e03c30';g.strokeStyle='#fff';g.lineWidth=1.6*q;g.beginPath();g.arc(0,0,5*q,0,7);g.fill();g.stroke()}
@@ -337,26 +339,26 @@ $('mc').addEventListener('click',e=>{const r=$('mc').getBoundingClientRect(),x=M
 // ---------------------------------------------------------------- rooms, guided route, light, screen
 function jump(x,y,a){const f=$('fade');f.style.opacity=1;setTimeout(()=>{stop();me.x=x;me.y=y;if(a!==null)me.yaw=yawOf(a);me.pitch=-.06;me.vx=me.vy=0;expo=null;f.style.opacity=0},calm?0:230)}
 const MENU=['living','dining','kitchen','bedroom','mamad','bath','wc','service','terrace','garden','yard','hall'];
-$('rooms').innerHTML=MENU.map(i=>`<button data-r="${i}">${ROOMS.find(r=>r.id===i).n}</button>`).join('');
+const roomMenu=()=>$('rooms').innerHTML=MENU.map(i=>`<button data-r="${i}">${ROOMS.find(r=>r.id===i).n}</button>`).join('');roomMenu();
 $('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=ROOMS.find(q=>q.id===b.dataset.r);endTour();closeRooms();if(mode==='top')leaveTop(...r.go);else jump(...r.go)});
 function closeRooms(){for(const[p,b]of[['rooms','bRooms'],['more','bMore']]){$(p).hidden=true;$(b).setAttribute('aria-pressed','false')}}
 for(const[p,b]of[['rooms','bRooms'],['more','bMore']])$(b).onclick=()=>{const o=$(p).hidden;closeRooms();$(p).hidden=!o;$(b).setAttribute('aria-pressed',o)};
 $('bMap').onclick=()=>{mapOn=!mapOn;$('map').hidden=!mapOn||mode==='top';$('bMap').setAttribute('aria-pressed',mapOn);closeRooms()};
 const openInfo=()=>{closeRooms();$('info').hidden=false};for(const i of['call','sCall','bInfo'])$(i).onclick=openInfo;$('ix').onclick=()=>$('info').hidden=true;$('info').addEventListener('click',e=>{if(e.target===$('info'))$('info').hidden=true});
 // sharing: inside claude.ai the page runs in a frame, so the public address is given here
-const PUBLIC='https://odedmoshe.github.io/cnaan13/',HOME=PUBLIC,LINK=window.top!==window?HOME:location.href.split(/[?#]/)[0],SAY='דירת גן 3 חדרים בכנען 13, אור יהודה. תקרה 3.60 מ׳, גינה פרטית כ־48 מ״ר, חניה תת־קרקעית. אפשר להסתובב בה בתלת־ממד:';
-$('shW').href='https://wa.me/?text='+encodeURIComponent(SAY+'\n'+LINK);$('shF').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(LINK);
+const PUBLIC='https://odedmoshe.github.io/cnaan13/',link=(p='')=>PUBLIC+(lang()==='he'?'':lang()+'/')+p;   // each language has its own address, with its own preview
+function shareLinks(){$('shW').href='https://wa.me/?text='+encodeURIComponent(L('say')+'\n'+link());$('shF').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link());$('shL').hidden=true}shareLinks();
 $('bShare').onclick=()=>{closeRooms();$('share').hidden=false};$('sx').onclick=()=>$('share').hidden=true;$('share').addEventListener('click',e=>{if(e.target===$('share'))$('share').hidden=true});
-$('shC').onclick=()=>{const m=(s)=>{$('shC').textContent=s;setTimeout(()=>$('shC').textContent='העתקת הקישור',2200)};navigator.clipboard?.writeText(LINK).then(()=>m('הקישור הועתק')).catch(()=>{$('shL').hidden=false;$('shL').textContent=LINK;m('סמנו את הקישור והעתיקו')})};
-$('cp').onclick=()=>{const ok=()=>{$('cp').textContent='המספר הועתק';setTimeout(()=>$('cp').textContent='העתקת המספר',1800)};navigator.clipboard?.writeText('052-4788477').then(ok).catch(()=>{$('cp').textContent='סמנו את המספר והעתיקו'})};
+$('shC').onclick=()=>{const m=(s)=>{$('shC').textContent=s;setTimeout(()=>$('shC').textContent=L('shC'),2200)};navigator.clipboard?.writeText(link()).then(()=>m(L('copied'))).catch(()=>{$('shL').hidden=false;$('shL').textContent=link();m(L('selLink'))})};
+$('cp').onclick=()=>{const ok=()=>{$('cp').textContent=L('copiedNo');setTimeout(()=>$('cp').textContent=L('copyNo'),1800)};navigator.clipboard?.writeText(lang()==='he'?'052-4788477':'+972524788477').then(ok).catch(()=>{$('cp').textContent=L('selNo')})};
 $('bNight').onclick=()=>{night=night?0:1;$('bNight').setAttribute('aria-pressed',!!night);const f=$('fade');f.style.opacity=1;setTimeout(()=>{const c=cut_.constant;cut_.constant=1e4;const cv=capM.visible;capM.visible=false;for(const m of[...hedge,...outer])m.visible=true;setLight(night);probes();game?.reflect();cut_.constant=c;capM.visible=cv;ui();expo=null;f.style.opacity=0},calm?0:240)};
-$('bFull').onclick=()=>{closeRooms();const d=document;if(d.fullscreenElement)d.exitFullscreen();else (d.documentElement.requestFullscreen?d.documentElement.requestFullscreen():Promise.reject()).catch(()=>hintText('הדפדפן הזה לא מאפשר מסך מלא',2.5))};
-$('hl').innerHTML=(coarse?[['הליכה','החצים שעל המסך, או הקשה על הרצפה'],['מבט','גרירת אצבע לכל כיוון, 360 מעלות'],['זום','הכפתורים + ו־, או צביטה בשתי אצבעות'],['דלתות','נפתחות לבד כשמתקרבים. הקשה על דלת סוגרת או פותחת'],['הסתרת החצים','״עוד״ ואז ״הסתרת החצים״'],['מדידה','״עוד״ ואז ״מדידת מרחק״, ולסמן שתי נקודות']]:[['הליכה','החצים שעל המסך, לחיצה על הרצפה, או W A S D'],['מבט','גרירה עם העכבר לכל כיוון, 360 מעלות'],['זום','הכפתורים + ו־, או גלגלת העכבר'],['דלתות','נפתחות לבד כשמתקרבים. לחיצה או E סוגרת ופותחת'],['הסתרת החצים','״עוד״ ואז ״הסתרת החצים״'],['מדידה','״עוד״ ואז ״מדידת מרחק״, ולסמן שתי נקודות']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+$('bFull').onclick=()=>{closeRooms();const d=document;if(d.fullscreenElement)d.exitFullscreen();else (d.documentElement.requestFullscreen?d.documentElement.requestFullscreen():Promise.reject()).catch(()=>hintText(L('nofull'),2.5))};
+const helpList=()=>$('hl').innerHTML=L(coarse?'helpTouch':'helpMouse').map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');helpList();
 $('bHelp').onclick=()=>{closeRooms();$('help').hidden=false};$('hx').onclick=()=>$('help').hidden=true;$('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').hidden=true});
-const STOPS=[['living',60,'סלון ופינת אוכל בחלל אחד, עם תקרה בגובה 3.60 מטר'],['terrace',35,'מהסלון יוצאים ישר למרפסת מקורה ולגינה'],['garden',50,'גינה פרטית של כ־48 מ״ר, צמודה לדירה'],['dining',40,'פינת האוכל, בין הסלון למטבח'],['kitchen',-70,'מטבח עם ארונות ומשטח עבודה ב־L'],['corridor',0],['wc',0,'שירותי אורחים נפרדים'],['bath',50,'חדר רחצה עם אמבטיה'],['service',0,'חדר שירות, וממנו יציאה נוספת לגינה'],['mamad',60,'ממ״ד של 3.45 × 2.60 מטר'],['bedroom',45,'חדר שינה עם מקום למיטה זוגית ולארון'],['living',-60,'בבניין: חניה תת־קרקעית ומעלית. בדירה: מיזוג מיני־מרכזי']];
-function startTour(){closeRooms();setMeas(false);if(mode==='top'){mode='walk';ui();optics()}stop();tour={i:-1,pan:0};$('bTour').setAttribute('aria-pressed','true');$('bTour').querySelector('span').textContent='עצירה';nextStop()}
-function nextStop(){if(!tour)return;tour.i++;tour.pan=0;if(tour.i>=STOPS.length){endTour();hintText('זהו, ראיתם את כל הדירה. אפשר להמשיך להסתובב, או לתאם ביקור',5);return}const r=ROOMS.find(q=>q.id===STOPS[tour.i][0]);goTo(r.go[0],r.go[1],{turn:true,look:yawOf(r.go[2]),done:()=>{if(tour){if(STOPS[tour.i][2])hintText(STOPS[tour.i][2],5.2);tour.pan=1;tour.t=0;tour.y0=me.yaw}}})}
-function endTour(){if(!tour)return;tour=null;stop();$('bTour').setAttribute('aria-pressed','false');$('bTour').querySelector('span').textContent='סיור מודרך'}
+const STOPS=[['living',60,'s0'],['terrace',35,'s1'],['garden',50,'s2'],['dining',40,'s3'],['kitchen',-70,'s4'],['corridor',0],['wc',0,'s6'],['bath',50,'s7'],['service',0,'s8'],['mamad',60,'s9'],['bedroom',45,'s10'],['living',-60,'s11']];
+function startTour(){closeRooms();setMeas(false);if(mode==='top'){mode='walk';ui();optics()}stop();tour={i:-1,pan:0};$('bTour').setAttribute('aria-pressed','true');$('bTour').querySelector('span').textContent=L('stop');nextStop()}
+function nextStop(){if(!tour)return;tour.i++;tour.pan=0;if(tour.i>=STOPS.length){endTour();hintText(L('endTour'),5);return}const r=ROOMS.find(q=>q.id===STOPS[tour.i][0]);goTo(r.go[0],r.go[1],{turn:true,look:yawOf(r.go[2]),done:()=>{if(tour){if(STOPS[tour.i][2])hintText(L(STOPS[tour.i][2]),5.2);tour.pan=1;tour.t=0;tour.y0=me.yaw}}})}
+function endTour(){if(!tour)return;tour=null;stop();$('bTour').setAttribute('aria-pressed','false');$('bTour').querySelector('span').textContent=L('tour')}
 $('bTour').onclick=()=>tour?endTour():startTour();
 function pan(dt){if(!tour||!tour.pan)return;tour.t+=dt;const S=STOPS[tour.i],A=S[1]*rad,L=S[1]?4.6:1.6,k=Math.min(1,tour.t/L);me.yaw=tour.y0+A*(k*k*(3-2*k));if(tour.t>L+.5)nextStop()}
 
@@ -377,18 +379,23 @@ let zf=0; function draw(dt){ if(mode==='top'){drawTop(dt);return}
 let bob=0;
 // ---------------------------------------------------------------- the golden key game (its own file, loaded only when somebody plays)
 let game=null; const wantKey=location.hash==='#key';
-async function playKey(i){ if(!game){const m=await import('./key.js');game=m.hunt({T,scene,cam,me,$,route,wallsBetween,toScreen,hintText,env:()=>env,KEYLINK:PUBLIC+'key/'})}
-  endTour();closeRooms();setMeas(false);if(mode==='top')leaveTop(...ROOMS[1].go);$('info').hidden=true;game.start(i);$('bKey').textContent='סיום החיפוש'}
-$('bKey').onclick=()=>{if(game?.on){game.stop();closeRooms();$('bKey').textContent='מצאו את המפתח'}else playKey()};
-if(wantKey){$('sH').textContent='החבאתי מפתח זהב בדירה הזאת';$('sA').textContent='כמה זמן ייקח לכם למצוא אותו?';$('start').classList.add('kg')}
+async function playKey(i){ if(!game){const m=await import('./key.js');game=m.hunt({T,scene,cam,me,$,route,wallsBetween,toScreen,hintText,env:()=>env,KEYLINK:()=>link('key/')})}
+  endTour();closeRooms();setMeas(false);if(mode==='top')leaveTop(...ROOMS[1].go);$('info').hidden=true;game.start(i);$('bKey').textContent=L('endKey')}
+$('bKey').onclick=()=>{if(game?.on){game.stop();closeRooms();$('bKey').textContent=L('findKey')}else playKey()};
+if(wantKey)$('start').classList.add('kg');
+// ---------------------------------------------------------------- language: everything that is not a plain text on the page
+let isReady=false;const startText=()=>{if(wantKey){$('sH').textContent=L('kH');$('sA').textContent=L('kA');$('sA').dataset.x=L('title')}if(isReady)$('gotx').textContent=L(wantKey?'kGo':'enter')};
+onLang(()=>{roomMenu();for(const q of TAGS)q.name();if(grid){drawPlan();drawMap()}if(me.room){$('rn').textContent=me.room.n;$('rd').textContent=me.room.d}$('bPad').textContent=L(padOn?'padHide':'padShow');helpList();shareLinks();$('bTour').querySelector('span').textContent=L(tour?'stop':'tour');$('bKey').textContent=L(game?.on?'endKey':'findKey');if(meas.b)mTag.textContent=num(meas.a.distanceTo(meas.b))+' '+L('m');hintT=0;startText()});
+document.fonts?.addEventListener?.('loadingdone',()=>{if(grid&&lang()==='ru'){drawPlan();drawMap()}});
+$('bKey').textContent=L('findKey');$('bPad').textContent=L(padOn?'padHide':'padShow');$('bTour').querySelector('span').textContent=L('tour');startText();
 function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000,dt=Math.min(.05,raw);last=t;if(!started){return}
-  if(mode==='walk'){step(dt);pan(dt)}if(t-hoverAt>110){hoverAt=t;hover();if(meas.on)hintText(meas.a&&!meas.b?'סמנו את הנקודה השנייה':meas.b?'סמנו נקודה חדשה, או סיימו ב״עוד״ ← ״מדידת מרחק״':'סמנו נקודה ראשונה, למשל על קיר',.3);drawMap()}
+  if(mode==='walk'){step(dt);pan(dt)}if(t-hoverAt>110){hoverAt=t;hover();if(meas.on)hintText(L(meas.a&&!meas.b?'m2':meas.b?'m3':'m1'),.3);drawMap()}
   hintT-=dt;const h=$('hint');if(hintT>0&&$('rooms').hidden&&$('more').hidden){h.textContent=hintMsg;h.hidden=false}else h.hidden=true;
   const c0=performance.now();timeStart();draw(dt);const g=timeEnd();cpuMs=performance.now()-c0;pace(raw*1000,g);
   if(fpsBox){fpsN++;if(t-fpsT>600){fpsBox.innerHTML=`${Math.round(fpsN*1000/(t-fpsT))} fps, level ${tier}/${topTier}<small>gpu ${tm.ms.toFixed(1)} ms, cpu ${cpuMs.toFixed(1)} ms</small>`;fpsN=0;fpsT=t}}}
 // F8 shows the frame rate
 let fpsBox=null,fpsN=0,fpsT=0,cpuMs=0;
 addEventListener('keydown',e=>{if(e.code!=='F8')return;if(fpsBox){fpsBox.remove();fpsBox=null;return}fpsBox=document.createElement('div');fpsBox.className='tag';fpsBox.style.cssText='top:50%;left:12px;direction:ltr;text-align:left';document.body.append(fpsBox)});
-function ready(){$('bar').style.transform='scaleX(0)';$('go').disabled=false;$('gotx').textContent=wantKey?'מתחילים לחפש':'כניסה לדירה';draw(.016);requestAnimationFrame(loop);window.__tour={hd:()=>hd(),me,doors,setDoor,place,draw,ROOMS,setLight,probes,goTo,step,tick(d){step(d);pan(d)},startTour,get tour(){return tour},get path(){return path},ren,free,route,yawOf,setExpo(v){expo=v},fov(v){ang=angT=angUser=v;optics()},enterTop,leaveTop,cut_,setMeas,measureAt,top,ui,optics,toScreen,get mode(){return mode},set mode(v){mode=v},LIM,BASE,pad,freeze(){started=false},cam,scene,U,T,capM:()=>capM,env:()=>env,roomAt,wallsBetween,route,playKey,get game(){return game}}}
-$('go').onclick=()=>{started=true;last=performance.now();$('start').classList.add('off');for(const i of['tr','bar2','zoom'])$(i).hidden=false;settle=900;mapOn=!(innerWidth<700&&innerHeight<innerWidth);$('map').hidden=!mapOn;$('bMap').setAttribute('aria-pressed',mapOn);showPad();canvas.focus({preventScroll:true});{const r=ROOMS.find(q=>q.id===location.hash.slice(1));if(r)place(r.go);else goTo(6.35,1.95,{turn:false})}if(wantKey)playKey();else hintText('הולכים עם החצים, גוררים כדי להסתכל',5)};
-load().catch(e=>{console.error(e);$('gotx').textContent='הטעינה נכשלה. רעננו את הדף'});
+function ready(){$('bar').style.transform='scaleX(0)';$('go').disabled=false;isReady=true;delete $('gotx').dataset.t;startText();draw(.016);requestAnimationFrame(loop);window.__tour={hd:()=>hd(),me,doors,setDoor,place,draw,ROOMS,setLight,probes,goTo,step,tick(d){step(d);pan(d)},startTour,get tour(){return tour},get path(){return path},ren,free,route,yawOf,setExpo(v){expo=v},fov(v){ang=angT=angUser=v;optics()},enterTop,leaveTop,cut_,setMeas,measureAt,top,ui,optics,toScreen,get mode(){return mode},set mode(v){mode=v},LIM,BASE,pad,freeze(){started=false},cam,scene,U,T,capM:()=>capM,env:()=>env,roomAt,wallsBetween,route,playKey,get game(){return game}}}
+$('go').onclick=()=>{started=true;last=performance.now();$('start').classList.add('off');for(const i of['tr','bar2','zoom'])$(i).hidden=false;settle=900;mapOn=!(innerWidth<700&&innerHeight<innerWidth);$('map').hidden=!mapOn;$('bMap').setAttribute('aria-pressed',mapOn);showPad();canvas.focus({preventScroll:true});{const r=ROOMS.find(q=>q.id===location.hash.slice(1));if(r)place(r.go);else goTo(6.35,1.95,{turn:false})}if(wantKey)playKey();else hintText(L('walk'),5)};
+load().catch(e=>{console.error(e);$('gotx').dataset.t='fail';$('gotx').textContent=L('fail')});
